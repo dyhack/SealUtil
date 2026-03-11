@@ -1,14 +1,30 @@
 import cn.localhost01.seal.SealUtil;
+import cn.localhost01.seal.WatermarkUtil;
 import cn.localhost01.seal.configuration.SealCircle;
 import cn.localhost01.seal.configuration.SealConfiguration;
 import cn.localhost01.seal.configuration.SealFont;
+import cn.localhost01.seal.configuration.WatermarkConfiguration;
+import cn.localhost01.seal.configuration.WatermarkPosition;
 
 import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
 import java.io.IOException;
 
 public class Main {
 
     public static void main(String[] args) throws Exception {
+        System.out.println("========================================");
+        System.out.println("    SealUtil - Seal & Watermark Demo    ");
+        System.out.println("========================================\n");
+
+        demoSeal();
+        demoWatermark();
+        runTests();
+    }
+
+    private static void demoSeal() throws Exception {
+        System.out.println("【印章生成演示】");
         /**
          * 印章配置文件
          */
@@ -126,17 +142,103 @@ public class Main {
         //configuration.setInnerCircle(new SealCircle(2, 105, 105));
         configuration.setInnerCircle(new SealCircle(2, 85, 45));
 
-        //1.生成公章
+        String userHome = System.getProperty("user.home");
+        String sealPath = userHome + File.separator + "Desktop" + File.separator + "公章.png";
+
         try {
-            SealUtil.buildAndStoreSeal(configuration, "C:\\Users\\localhost01\\Desktop\\公章.png");
+            SealUtil.buildAndStoreSeal(configuration, sealPath);
+            System.out.println("  ✓ 公章已生成: " + sealPath);
         } catch (IOException e) {
-            e.printStackTrace();
+            System.out.println("  ✗ 公章生成失败: " + e.getMessage());
         }
 
-        //2.生成私章
         SealFont font = new SealFont();
         font.setFontSize(120).setBold(true).setFontText("诸葛孔明");
-        SealUtil.buildAndStorePersonSeal(300, 16, font, "印", "C:\\Users\\localhost01\\Desktop\\私章.png");
+        String privateSealPath = userHome + File.separator + "Desktop" + File.separator + "私章.png";
+        SealUtil.buildAndStorePersonSeal(300, 16, font, "印", privateSealPath);
+        System.out.println("  ✓ 私章已生成: " + privateSealPath);
+
+        System.out.println();
     }
 
+    private static void demoWatermark() throws Exception {
+        System.out.println("【水印功能演示】");
+
+        String userHome = System.getProperty("user.home");
+        String desktopPath = userHome + File.separator + "Desktop" + File.separator;
+
+        BufferedImage testImage = createTestImage(800, 600, Color.WHITE);
+        String testImagePath = desktopPath + "test_image.png";
+        WatermarkUtil.storeImage(testImage, testImagePath);
+        System.out.println("  ✓ 测试图片已创建: " + testImagePath);
+
+        WatermarkConfiguration tileConfig = new WatermarkConfiguration("机密文件");
+        tileConfig.setAlpha(0.3f);
+        tileConfig.setPosition(WatermarkPosition.TILE);
+        tileConfig.setHorizontalSpacing(180);
+        tileConfig.setVerticalSpacing(120);
+        tileConfig.setRotationDegrees(-25);
+        tileConfig.setColor(Color.RED);
+        tileConfig.setFontSize(40);
+
+        String tileWatermarkPath = desktopPath + "watermark_tiled.png";
+        WatermarkUtil.addWatermarkAndStore(testImagePath, tileWatermarkPath, tileConfig);
+        System.out.println("  ✓ 平铺水印已生成: " + tileWatermarkPath);
+
+        WatermarkConfiguration centerConfig = new WatermarkConfiguration("版权所有");
+        centerConfig.setAlpha(0.5f);
+        centerConfig.setPosition(WatermarkPosition.CENTER);
+        centerConfig.setRotationDegrees(-30);
+        centerConfig.setColor(Color.BLUE);
+        centerConfig.setFontSize(60);
+
+        String centerWatermarkPath = desktopPath + "watermark_center.png";
+        WatermarkUtil.addWatermarkAndStore(testImagePath, centerWatermarkPath, centerConfig);
+        System.out.println("  ✓ 中心水印已生成: " + centerWatermarkPath);
+
+        WatermarkConfiguration cornerConfig = new WatermarkConfiguration("© 2024 Company");
+        cornerConfig.setAlpha(0.6f);
+        cornerConfig.setPosition(WatermarkPosition.BOTTOM_RIGHT);
+        cornerConfig.setRotationDegrees(0);
+        cornerConfig.setColor(Color.DARK_GRAY);
+        cornerConfig.setFontSize(24);
+        cornerConfig.setMarginX(20);
+        cornerConfig.setMarginY(30);
+
+        String cornerWatermarkPath = desktopPath + "watermark_corner.png";
+        WatermarkUtil.addWatermarkAndStore(testImagePath, cornerWatermarkPath, cornerConfig);
+        System.out.println("  ✓ 角落水印已生成: " + cornerWatermarkPath);
+
+        String configPath = userHome + File.separator + ".watermark" + File.separator + "demo_config.properties";
+        WatermarkUtil.saveConfiguration(tileConfig, configPath);
+        System.out.println("  ✓ 配置已保存: " + configPath);
+
+        WatermarkConfiguration loadedConfig = WatermarkUtil.loadConfiguration(configPath);
+        System.out.println("  ✓ 配置已加载，文本: " + loadedConfig.getText());
+
+        System.out.println();
+    }
+
+    private static void runTests() {
+        System.out.println("【运行单元测试】\n");
+        WatermarkUtilTest.main(new String[]{});
+    }
+
+    private static BufferedImage createTestImage(int width, int height, Color color) {
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g2d = image.createGraphics();
+
+        g2d.setColor(color);
+        g2d.fillRect(0, 0, width, height);
+
+        g2d.setColor(Color.LIGHT_GRAY);
+        g2d.drawRect(10, 10, width - 20, height - 20);
+
+        g2d.setColor(Color.BLACK);
+        g2d.setFont(new Font("宋体", Font.BOLD, 24));
+        g2d.drawString("测试图片 - Test Image", width / 2 - 100, height / 2);
+
+        g2d.dispose();
+        return image;
+    }
 }
