@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: cn.localhost01.seal.watermark.WatermarkConfigurationTest
+-------------------------------------------------------------------------------
+Tests run: 39, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.093 s - in cn.localhost01.seal.watermark.WatermarkConfigurationTest
