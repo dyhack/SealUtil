@@ -2,13 +2,95 @@ import cn.localhost01.seal.SealUtil;
 import cn.localhost01.seal.configuration.SealCircle;
 import cn.localhost01.seal.configuration.SealConfiguration;
 import cn.localhost01.seal.configuration.SealFont;
+import cn.localhost01.seal.watermark.*;
 
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 
 public class Main {
 
     public static void main(String[] args) throws Exception {
+        // 运行原有印章功能
+        runSealDemo();
+        
+        // 运行水印功能演示
+        runWatermarkDemo();
+    }
+    
+    /**
+     * 水印功能演示
+     */
+    private static void runWatermarkDemo() throws Exception {
+        System.out.println("\n========== 水印功能演示 ==========\n");
+        
+        // 1. 为生成的公章添加水印
+        System.out.println("1. 为公章添加水印...");
+        
+        // 加载生成的公章
+        BufferedImage sealImage = WatermarkUtil.loadImage("D:\\公章.png");
+        
+        // 创建水印配置
+        WatermarkConfiguration watermarkConfig = WatermarkConfiguration.builder()
+                .text("样张")
+                .opacity(0.4f)
+                .fontSize(48)
+                .fontFamily("楷体")
+                .bold(true)
+                .color(new Color(255, 0, 0, 180))
+                .rotation(30.0)
+                .position(WatermarkPosition.TILE)
+                .horizontalGap(100)
+                .verticalGap(80)
+                .build();
+        
+        // 添加水印
+        BufferedImage watermarkedSeal = WatermarkUtil.addTextWatermark(sealImage, watermarkConfig);
+        WatermarkUtil.saveImage(watermarkedSeal, "png", "D:\\公章_水印.png");
+        System.out.println("   已生成带水印的公章: D:\\公章_水印.png");
+        
+        // 2. 为私章添加角落水印
+        System.out.println("\n2. 为私章添加角落水印...");
+        
+        BufferedImage personSealImage = WatermarkUtil.loadImage("D:\\私章.png");
+        
+        WatermarkConfiguration cornerWatermark = WatermarkConfiguration.builder()
+                .text("© 2024")
+                .opacity(0.6f)
+                .fontSize(16)
+                .color(Color.DARK_GRAY)
+                .position(WatermarkPosition.BOTTOM_RIGHT)
+                .marginX(10)
+                .marginY(10)
+                .build();
+        
+        BufferedImage watermarkedPersonSeal = WatermarkUtil.addTextWatermark(personSealImage, cornerWatermark);
+        WatermarkUtil.saveImage(watermarkedPersonSeal, "png", "D:\\私章_水印.png");
+        System.out.println("   已生成带水印的私章: D:\\私章_水印.png");
+        
+        // 3. 保存水印配置
+        System.out.println("\n3. 保存水印配置...");
+        WatermarkStorage storage = new WatermarkStorage();
+        storage.saveConfiguration(watermarkConfig);
+        System.out.println("   水印配置已保存到系统偏好设置");
+        
+        // 导出配置到JSON
+        storage.exportConfigurationAsJson(watermarkConfig, "D:\\watermark_config.json");
+        System.out.println("   水印配置已导出到: D:\\watermark_config.json");
+        
+        // 4. 创建纯水印图片
+        System.out.println("\n4. 创建纯水印图片...");
+        BufferedImage watermarkOnly = WatermarkUtil.createWatermarkImage(watermarkConfig, 400, 300);
+        WatermarkUtil.saveImage(watermarkOnly, "png", "D:\\水印图片.png");
+        System.out.println("   已生成纯水印图片: D:\\水印图片.png");
+        
+        System.out.println("\n========== 水印功能演示完成 ==========");
+    }
+    
+    /**
+     * 原有印章功能演示
+     */
+    private static void runSealDemo() throws Exception {
         /**
          * 印章配置文件
          */
@@ -128,7 +210,7 @@ public class Main {
 
         //1.生成公章
         try {
-            SealUtil.buildAndStoreSeal(configuration, "C:\\Users\\localhost01\\Desktop\\公章.png");
+            SealUtil.buildAndStoreSeal(configuration, "D:\\公章.png");
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -136,7 +218,11 @@ public class Main {
         //2.生成私章
         SealFont font = new SealFont();
         font.setFontSize(120).setBold(true).setFontText("诸葛孔明");
-        SealUtil.buildAndStorePersonSeal(300, 16, font, "印", "C:\\Users\\localhost01\\Desktop\\私章.png");
+        SealUtil.buildAndStorePersonSeal(300, 16, font, "印", "D:\\私章.png");
+        
+        System.out.println("印章生成完成！");
+        System.out.println("  - 公章: D:\\公章.png");
+        System.out.println("  - 私章: D:\\私章.png");
     }
 
 }

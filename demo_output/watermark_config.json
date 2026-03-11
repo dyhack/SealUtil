@@ -1,0 +1,21 @@
+{
+  "opacity": 0.45,
+  "horizontalGap": 160,
+  "verticalGap": 130,
+  "text": "持久化测试水印",
+  "fontFamily": "楷体",
+  "fontSize": 32,
+  "bold": true,
+  "color": {
+    "r": 100,
+    "g": 100,
+    "b": 150
+  },
+  "rotation": 25.0,
+  "position": "tile",
+  "marginX": 20,
+  "marginY": 20,
+  "useImage": false,
+  "imagePath": "",
+  "imageScale": 1.0
+}

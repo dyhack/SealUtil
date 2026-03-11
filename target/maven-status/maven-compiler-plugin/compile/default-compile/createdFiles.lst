@@ -1,0 +1,12 @@
+Main.class
+cn\localhost01\seal\watermark\WatermarkPosition.class
+cn\localhost01\seal\configuration\SealCircle.class
+cn\localhost01\seal\watermark\WatermarkConfiguration$Builder.class
+cn\localhost01\seal\configuration\SealConfiguration.class
+cn\localhost01\seal\watermark\WatermarkConfiguration.class
+WatermarkDemo.class
+cn\localhost01\seal\configuration\SealFont.class
+cn\localhost01\seal\watermark\WatermarkUtil.class
+cn\localhost01\seal\watermark\WatermarkStorage.class
+cn\localhost01\seal\SealUtil.class
+cn\localhost01\seal\watermark\WatermarkUtil$1.class
